@@ -1,9 +1,13 @@
-const CACHE = 'utang-tagihan-v5';
+const CACHE = 'utang-tagihan-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(
-    caches.open(CACHE).then(function(cache){ return cache.addAll(FILES); })
+    caches.open(CACHE).then(function(cache){
+      return Promise.all(FILES.map(function(f){
+        return cache.add(f).catch(function(){});
+      }));
+    })
   );
   self.skipWaiting();
 });
