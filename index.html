@@ -13,67 +13,552 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:100%;height:100%;overflow:hidden;background:#2563eb;font-family:system-ui,sans-serif}
-  #loading{position:fixed;inset:0;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10;transition:opacity .4s}
-  #loading .logo{font-size:64px}
-  #loading h1{font-size:22px}
-  #loading p{font-size:13px;opacity:.85}
-  .spinner{width:36px;height:36px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:putar .8s linear infinite}
-  @keyframes putar{to{transform:rotate(360deg)}}
-  iframe{width:100%;height:100%;border:0;display:block;background:#eef4ff}
-  #installBtn{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:20;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ea580c,#f59e0b);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+body{font-family:system-ui,sans-serif;margin:0;padding:0 16px 24px;color:#222}
+body.tema-utang{--u:#2563eb;--u2:#06b6d4;--l:#dbeafe;--bg:#eef4ff;background:#eef4ff}
+body.tema-tagihan{--u:#ea580c;--u2:#f59e0b;--l:#ffedd5;--bg:#fff6ec;background:#fff6ec}
+body.tema-bukubesar{--u:#15803d;--u2:#22c55e;--l:#dcfce7;--bg:#f0fdf4;background:#f0fdf4}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:4px solid var(--u)}
+h2{margin:0 0 12px;font-size:18px;color:var(--u)}h3{color:var(--u)}
+input,select,button,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;font-family:inherit}
+textarea{resize:vertical;line-height:1.4}
+button{background:linear-gradient(135deg,var(--u),var(--u2));color:#fff;border:0;font-weight:600;cursor:pointer}
+.btn-batal,.btn-abu{background:#e9eaee;color:#333}.btn-batal{display:none}
+.btn-export{background:#137333}.btn-file{background:var(--l);color:var(--u)}
+.btn-ocr{background:linear-gradient(135deg,#7c3aed,#db2777)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row3 button{padding:10px 4px;font-size:13px}
+.item{border-top:1px solid #eee;padding:10px 0;font-size:14px}
+.small{color:#777;font-size:12px}.badge{background:var(--l);color:var(--u);padding:2px 8px;border-radius:20px;font-size:12px}
+.badge-paid{background:#e6f7e9;color:#137333;font-weight:700}.badge-unpaid{background:#ffecec;color:#d93025;font-weight:700}
+.badge-bunga{background:#fff1e5;color:#b06000;font-weight:700}.badge-utang{background:#dbeafe;color:#2563eb;font-weight:700}
+.badge-tagihan{background:#ffedd5;color:#ea580c;font-weight:700}.badge-others{background:#dcfce7;color:#15803d;font-weight:700}
+.aksi{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.aksi button,.aksi a{width:auto;padding:6px 10px;margin:0;font-size:12px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn-edit{background:var(--l);color:var(--u)}.btn-del{background:#ffecec;color:#d93025}.btn-bukti{background:#e6f7e9;color:#137333}
+.page,.subpage{display:none}.page.active,.subpage.active{display:block}
+.nav{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;z-index:10}
+.nav button{margin:0;padding:13px 4px;border-radius:14px;opacity:.55}.nav button.active{opacity:1}
+#btn-utang{background:linear-gradient(135deg,#2563eb,#06b6d4)}#btn-tagihan{background:linear-gradient(135deg,#ea580c,#f59e0b)}#btn-bukubesar{background:linear-gradient(135deg,#15803d,#22c55e)}
+.subnav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.subnav button{background:#fff;color:#333;margin:0;padding:10px 4px;font-size:13px}
+.subnav button.active{background:linear-gradient(135deg,var(--u),var(--u2));color:#fff}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.box{background:var(--bg);border-radius:12px;padding:12px}.box .label{font-size:12px;color:#777}
+.box .value{font-size:17px;font-weight:700}.box.full{grid-column:1/-1;background:linear-gradient(135deg,var(--u),var(--u2));color:#fff}
+.klik{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tgl{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--u),var(--u2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.tgl b{font-size:18px;line-height:1}.tgl span{font-size:10px}.tgl-unpaid{background:#d93025}
+.detail{display:none;background:var(--bg);border-radius:12px;padding:14px;margin-top:12px}
+.filter{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:8px}
+.total-filter{font-weight:700;margin:8px 0;color:var(--u)}
+.tabel-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{padding:9px 8px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{background:var(--l);color:var(--u)}
+tr.total td{font-weight:800;background:linear-gradient(135deg,var(--u),var(--u2));color:#fff}
+.preview-bukti{display:none;max-width:160px;max-height:160px;border-radius:12px;margin:8px 0}
+.terkunci{color:#999;font-size:11px;text-align:right}
+#hasilOcr{display:none;background:#faf5ff;border:1px solid #e9d5ff;font-size:12px;min-height:90px}
+.sisa-merah{color:#d93025;font-weight:700}.sisa-lunas{color:#137333;font-weight:700}
+#installBtn{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:10000;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ea580c,#f59e0b);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 </style>
 </head>
-<body>
-
-<div id="loading">
-  <div class="logo">💰</div>
-  <h1>Utang & Tagihan</h1>
-  <div class="spinner"></div>
-  <p>Memuat aplikasi...</p>
+<body class="tema-utang">
+<div id="layarPin" style="position:fixed;inset:0;background:#eef4ff;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:16px;padding:24px;width:100%;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:center;border-top:4px solid #2563eb">
+    <h2 style="margin:0 0 6px;color:#2563eb">Utang &amp; Tagihan</h2>
+    <div class="small" style="margin-bottom:16px">Masukkan PIN untuk masuk</div>
+    <input id="inputPin" type="password" inputmode="numeric" placeholder="PIN" style="text-align:center;font-size:20px;letter-spacing:4px;padding:14px">
+    <button id="btnPin" onclick="masukPin()" style="padding:14px;background:linear-gradient(135deg,#2563eb,#06b6d4)">MASUK</button>
+    <div id="infoPin" style="color:#d93025;font-size:13px;margin-top:10px"></div>
+  </div>
+</div>
+<div class="nav">
+<button id="btn-utang" class="active" onclick="bukaMenu('utang')">Utang</button>
+<button id="btn-tagihan" onclick="bukaMenu('tagihan')">Tagihan</button>
+<button id="btn-bukubesar" onclick="bukaMenu('bukubesar')">Buku Besar</button>
 </div>
 
-<iframe id="app" allow="camera *; microphone *; fullscreen *; clipboard-write *" allowfullscreen></iframe>
+<div id="page-utang" class="page active">
+<div class="subnav">
+<button id="usubbtn-dashboard" class="active" onclick="bukaSubUtang('dashboard')">Dashboard</button>
+<button id="usubbtn-baru" onclick="bukaSubUtang('baru')">Utang Baru</button>
+<button id="usubbtn-pembayaran" onclick="bukaSubUtang('pembayaran')">Pembayaran</button>
+</div>
+<div id="usub-dashboard" class="subpage active"><div class="card">
+<h2>Dashboard Utang</h2><div class="small" id="judulUtang"></div>
+<div id="listUtangDashboard">Memuat...</div><div id="detailUtang" class="detail"></div>
+<h3>Summary Sisa Utang per Nama</h3><div class="small">Klik nama untuk detail. Bunga Saja: Total Bayar adalah pokok saja.</div>
+<div class="tabel-wrap"><div id="summaryUtang"></div></div>
+<button class="btn-export" onclick="exportSummaryUtangXLS()">Download XLS Summary</button>
+</div></div>
+
+<div id="usub-baru" class="subpage">
+<div class="card"><h2 id="judulFormUtang">+ Utang Baru</h2>
+<select id="u_jenis" onchange="cekJenisUtang()"><option value="Cicilan">Cicilan (ada tenor)</option><option value="Bunga Saja">Bunga Saja (Floating, tanpa tenor)</option></select>
+<div class="row"><input type="date" id="u_tgl"><input id="u_nama" placeholder="Nama"></div>
+<div class="small">Tanggal adalah bulan mulai bayar pertama.</div>
+<textarea id="u_desc" rows="3" placeholder="Deskripsi"></textarea>
+<div class="row"><input type="number" id="u_jumlah" placeholder="Jumlah utang / pokok"><input type="number" id="u_tenor" placeholder="Tenor (bulan)"></div>
+<input type="number" step="any" id="u_bunga" placeholder="Bunga total %">
+<div class="small" id="infoJenisUtang"></div>
+<button id="btnSimpanUtang" onclick="simpanUtang()">Simpan Utang</button>
+<button id="btnBatalEditUtang" class="btn-batal" onclick="batalEditUtang()">Batal Edit</button></div>
+<div class="card" id="cardListUtang"><h2>List Data Utang</h2>
+<div class="filter"><input id="f_u_cari" placeholder="Cari nama / deskripsi / jenis" oninput="renderListUtang()">
+<button class="btn-abu" onclick="f_u_cari.value='';renderListUtang()">Reset Filter</button></div>
+<div class="total-filter" id="totalFilterUtang"></div><div id="listUtang"></div></div>
+</div>
+
+<div id="usub-pembayaran" class="subpage">
+<div class="card"><h2 id="judulFormBayarUtang">+ Bayar Utang / Bukti Foto</h2>
+<div class="small" id="infoBayarUtang">Isi pembayaran cicilan utang</div>
+<div class="row"><button onclick="p_camera.click()">Ambil Foto</button><button class="btn-file" onclick="p_file.click()">Choose File</button></div>
+<input type="file" id="p_camera" accept="image/*" capture="environment" style="display:none" onchange="pilihBuktiUtang(this,'Foto')">
+<input type="file" id="p_file" accept="image/*" style="display:none" onchange="pilihBuktiUtang(this,'Upload')">
+<img id="previewBuktiUtang" class="preview-bukti"><div class="small" id="infoBuktiUtang">Foto dikompres maks 100 KB, tersimpan di Drive folder Bukti Bayar.</div>
+<div class="row"><input type="date" id="p_tgl"><input id="p_nama" placeholder="Nama-Deskripsi"></div>
+<div class="row"><input type="number" id="p_nilai" placeholder="Nilai bayar">
+<select id="p_jenis"><option>Cicilan</option><option>Bunga</option><option value="Pokok">Pokok / Pelunasan</option></select></div>
+<textarea id="p_catatan" rows="3" placeholder="Catatan / keterangan, cth: Transfer berhasil - Dari: ... - Ke: ..."></textarea>
+<button id="btnSimpanBayarUtang" onclick="simpanPembayaran()">Simpan Pembayaran</button>
+<button id="btnBatalEditBayarUtang" class="btn-batal" onclick="batalEditBayarUtang()">Batal Edit</button></div>
+<div class="card"><h2>Riwayat Pembayaran</h2>
+<div class="filter"><input id="f_p_cari" placeholder="Cari pembayaran utang" oninput="renderListBayarUtang()">
+<div class="row"><input type="month" id="f_p_bulan" onchange="renderListBayarUtang()"><button class="btn-abu" onclick="f_p_cari.value='';f_p_bulan.value='';renderListBayarUtang()">Reset Filter</button></div>
+<button class="btn-export" onclick="exportBayarUtangXLS()">Export XLS</button></div>
+<div class="total-filter" id="totalFilterBayarUtang"></div><div id="listBayar"></div></div>
+</div></div>
+
+<div id="page-tagihan" class="page">
+<div class="subnav">
+<button id="subbtn-dashboard" class="active" onclick="bukaSubTagihan('dashboard')">Dashboard</button>
+<button id="subbtn-baru" onclick="bukaSubTagihan('baru')">Tagihan Baru</button>
+<button id="subbtn-pembayaran" onclick="bukaSubTagihan('pembayaran')">Pembayaran</button>
+</div>
+<div id="sub-dashboard" class="subpage active"><div class="card">
+<h2>Dashboard Tagihan</h2><div class="small" id="judulTerdekat"></div>
+<div id="listTerdekat">Memuat...</div><div id="detailTagihan" class="detail"></div><div id="dashTagihan" class="dash"></div>
+</div></div>
+
+<div id="sub-baru" class="subpage">
+<div class="card"><h2 id="judulFormTagihan">+ Tagihan Baru</h2>
+<input id="t_nama" placeholder="Nama tagihan, cth: PLN Perawang, Asuransi">
+<div class="row"><select id="t_frekuensi" onchange="cekFrekuensi()"><option>Bulanan</option><option>Tahunan</option></select>
+<select id="t_tipe"><option>Dinamis</option><option>Fix</option></select></div>
+<div class="row"><input type="number" id="t_jt" placeholder="Jatuh tempo tgl (1-31)">
+<select id="t_bulan" style="display:none"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+<input type="number" id="t_nilai" placeholder="Nilai fix (jika fix)"></div>
+<div class="small" id="infoFrekuensi"></div>
+<button id="btnSimpanTagihan" onclick="simpanTagihan()">Simpan Tagihan</button>
+<button id="btnBatalEditTagihan" class="btn-batal" onclick="batalEditTagihan()">Batal Edit</button></div>
+<div class="card"><h2>Tagihan Rutin</h2><div id="listTagihan"></div></div>
+</div>
+
+<div id="sub-pembayaran" class="subpage">
+<div class="card"><h2 id="judulFormBayar">+ Bayar Tagihan / Bukti Foto</h2>
+<div class="row"><button onclick="b_camera.click()">Ambil Foto</button><button class="btn-file" onclick="b_file.click()">Choose File</button></div>
+<input type="file" id="b_camera" accept="image/*" capture="environment" style="display:none" onchange="pilihBuktiTagihan(this,'Foto')">
+<input type="file" id="b_file" accept="image/*" style="display:none" onchange="pilihBuktiTagihan(this,'Upload')">
+<img id="previewBuktiTagihan" class="preview-bukti"><div class="small" id="infoBuktiTagihan">Foto dikompres maks 100 KB, tersimpan di Drive folder Bukti Bayar.</div>
+<div class="row"><input type="date" id="b_tgl"><input id="b_nama" placeholder="Nama tagihan"></div>
+<div class="row"><input id="b_periode" placeholder="Periode, cth: 2026-12"><input type="number" id="b_nilai" placeholder="Nilai bayar"></div>
+<textarea id="b_catatan" rows="3" placeholder="Catatan / keterangan, cth: Transfer berhasil - Dari: ... - Ke: ..."></textarea>
+<button id="btnSimpanBayar" onclick="simpanBayarTagihan()">Simpan Pembayaran Tagihan</button>
+<button id="btnBatalEditBayar" class="btn-batal" onclick="batalEditBayar()">Batal Edit</button></div>
+<div class="card"><h2>Riwayat Pembayaran</h2>
+<div class="filter"><input id="f_b_cari" placeholder="Cari pembayaran tagihan" oninput="renderListBayarTagihan()">
+<div class="row"><input type="month" id="f_b_bulan" onchange="renderListBayarTagihan()"><button class="btn-abu" onclick="f_b_cari.value='';f_b_bulan.value='';renderListBayarTagihan()">Reset Filter</button></div>
+<button class="btn-export" onclick="exportBayarTagihanXLS()">Export XLS</button></div>
+<div class="total-filter" id="totalFilterBayarTagihan"></div><div id="listBayarTagihan"></div></div>
+</div></div>
+
+<div id="page-bukubesar" class="page">
+<div class="card"><h2 id="judulFormBukuBesar">+ Transaksi Others / Bukti Foto</h2>
+<div class="small">Utang dan Tagihan masuk otomatis. Di sini tambah Others. OCR Struk pakai Drive OCR untuk isi tanggal, nilai, keterangan otomatis.</div>
+<div class="row3"><button onclick="bb_camera.click()">Ambil Foto</button><button class="btn-file" onclick="bb_file.click()">Choose File</button><button class="btn-ocr" id="btnOcr" onclick="bb_ocr.click()">OCR Struk</button></div>
+<input type="file" id="bb_camera" accept="image/*" capture="environment" style="display:none" onchange="pilihBuktiOthers(this)">
+<input type="file" id="bb_file" accept="image/*" style="display:none" onchange="pilihBuktiOthers(this)">
+<input type="file" id="bb_ocr" accept="image/*" capture="environment" style="display:none" onchange="pilihOcrOthers(this)">
+<img id="previewBuktiOthers" class="preview-bukti">
+<div class="small" id="infoBuktiOthers">Foto pendukung dikompres maks 100 KB, tersimpan di Drive folder Bukti Bayar.</div>
+<textarea id="hasilOcr" readonly></textarea>
+<div class="row"><input type="date" id="bb_tgl"><input type="number" id="bb_nilai" placeholder="Nilai"></div>
+<textarea id="bb_catatan" rows="4" placeholder="Catatan / keterangan, cth: Transfer berhasil - Dari: ZULHELMI BANK SINARMAS - Ke: SUPARNO - Nomor referensi: ..."></textarea>
+<button id="btnSimpanBukuBesar" onclick="simpanBukuBesar()">Simpan Others</button>
+<button id="btnBatalEditBukuBesar" class="btn-batal" onclick="batalEditBukuBesar()">Batal Edit</button></div>
+
+<div class="card"><h2>Buku Besar</h2><div class="small">Klik item untuk detail di menu masing-masing.</div>
+<div class="filter"><input id="f_bb_cari" placeholder="Cari catatan / keterangan" oninput="renderBukuBesar()">
+<div class="row"><input type="month" id="f_bb_bulan" onchange="renderBukuBesar()">
+<select id="f_bb_jenis" onchange="renderBukuBesar()"><option value="">Semua Jenis</option><option>Utang</option><option>Tagihan</option><option>Others</option></select></div>
+<button class="btn-abu" onclick="f_bb_cari.value='';f_bb_bulan.value='';f_bb_jenis.value='';renderBukuBesar()">Reset Filter</button>
+<button class="btn-export" onclick="exportBukuBesarXLS()">Export XLS</button></div>
+<div class="total-filter" id="totalFilterBukuBesar"></div><div id="listBukuBesar"></div></div>
+</div>
 
 <button id="installBtn">Install Aplikasi</button>
 
 <script>
-  const URL_APP = 'https://script.google.com/macros/s/AKfycbzvor9rvrtjZTOMMZxdlgg11NbBg7azQYzw0aOt0U7kyuFf9_GmUT_fSLyFlQ-K-yrHIQ/exec';
-
-  const iframe = document.getElementById('app');
-  const loading = document.getElementById('loading');
-  iframe.src = URL_APP;
-  iframe.onload = function(){
-    setTimeout(function(){
-      loading.style.opacity = '0';
-      setTimeout(function(){ loading.style.display = 'none'; }, 400);
-    }, 600);
+// Jembatan API model MonicApp: meniru google.script.run, manggil Apps Script lewat fetch
+const URL_API='https://script.google.com/macros/s/AKfycbzvor9rvrtjZTOMMZxdlgg11NbBg7azQYzw0aOt0U7kyuFf9_GmUT_fSLyFlQ-K-yrHIQ/exec';
+function buatRunner(){
+  let sukses=null,gagal=null;
+  const runner={
+    withSuccessHandler:function(f){sukses=f;return runnerProxy;},
+    withFailureHandler:function(f){gagal=f;return runnerProxy;}
   };
-
-  let promptInstall = null;
-  const installBtn = document.getElementById('installBtn');
-  window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault();
-    promptInstall = e;
-    installBtn.style.display = 'block';
+  const runnerProxy=new Proxy(runner,{
+    get:function(target,prop){
+      if(prop in target)return target[prop];
+      return function(){
+        let data=arguments[0];
+        if(prop==='hapus')data={sheet:arguments[0],id:arguments[1]};
+        fetch(URL_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:prop,data:data})})
+        .then(function(r){return r.text();})
+        .then(function(t){
+          let j;
+          try{j=JSON.parse(t);}catch(e){throw new Error('Balasan server bukan JSON: '+t.substring(0,200));}
+          if(!j.ok)throw new Error(j.error||'Gagal di server');
+          if(sukses)sukses(j.result);
+        })
+        .catch(function(e){if(gagal)gagal(e);else alert('Gagal: '+e.message);});
+      };
+    }
   });
-  installBtn.onclick = async function(){
-    if(!promptInstall) return;
-    promptInstall.prompt();
-    await promptInstall.userChoice;
-    promptInstall = null;
-    installBtn.style.display = 'none';
-  };
-  window.addEventListener('appinstalled', function(){
-    installBtn.style.display = 'none';
-  });
+  return runnerProxy;
+}
+window.google={script:{get run(){return buatRunner();}}};
 
-  if('serviceWorker' in navigator){
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
-    });
-  }
+// PWA install + service worker
+let promptInstall=null;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstall=e;installBtn.style.display='block';});
+installBtn.onclick=async function(){if(!promptInstall)return;promptInstall.prompt();await promptInstall.userChoice;promptInstall=null;installBtn.style.display='none';};
+window.addEventListener('appinstalled',function(){installBtn.style.display='none';});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+
+<script>
+let sumber='Manual',sumberUtang='Manual',DB={utang:[],pembayaran:[],tagihan:[],bayarTagihan:[],bukuBesar:[]};
+let buktiUtang=null,buktiTagihan=null,buktiOthers=null;
+let editUtangId=null,editBayarUtangId=null,editTagihanId=null,editBayarId=null,editBukuBesarId=null;
+let hasilP=[],hasilB=[],hasilBB=[],tagihanUtangDashboard=[],summaryUtangBaris=[];
+const rp=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
+const NB=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const NBP=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+document.querySelectorAll('input[type=date]').forEach(e=>e.value=new Date().toISOString().slice(0,10));
+b_periode.value=new Date().toISOString().slice(0,7);
+
+function kompresUmum(file,maksKB,maksSisi,cb,info){
+ if(!file)return; if(file.type.indexOf('image')!==0){info.textContent='File harus foto.';return;}
+ info.textContent='Mengompres foto...';
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=function(){URL.revokeObjectURL(url);let w=img.width,h=img.height;
+  if(Math.max(w,h)>maksSisi){let s=maksSisi/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
+  let hasil=null;
+  for(let i=0;i<14;i++){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+   x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);let q=.88,d=c.toDataURL('image/jpeg',q),u=Math.round((d.length-22)*3/4);
+   while(u>maksKB*1024&&q>.35){q-=.08;d=c.toDataURL('image/jpeg',q);u=Math.round((d.length-22)*3/4);}
+   hasil={dataUrl:d,ukuran:u};if(u<=maksKB*1024)break;w=Math.round(w*.82);h=Math.round(h*.82);}
+  cb({base64:hasil.dataUrl.split(',')[1],mime:'image/jpeg',nama:'bukti.jpg',dataUrl:hasil.dataUrl,ukuranKB:Math.max(1,Math.round(hasil.ukuran/1024))});};
+ img.onerror=function(){info.textContent='Foto gagal dibaca.';};img.src=url;
+}
+function kompres(file,cb,info){kompresUmum(file,100,1600,cb,info);}
+function pilihBuktiUtang(i,s){const f=i.files[0];if(!f)return;kompres(f,h=>{buktiUtang=h;sumberUtang=s;previewBuktiUtang.src=h.dataUrl;previewBuktiUtang.style.display='block';infoBuktiUtang.textContent='Bukti siap: '+h.ukuranKB+' KB.';},infoBuktiUtang);}
+function pilihBuktiTagihan(i,s){const f=i.files[0];if(!f)return;kompres(f,h=>{buktiTagihan=h;sumber=s;previewBuktiTagihan.src=h.dataUrl;previewBuktiTagihan.style.display='block';infoBuktiTagihan.textContent='Bukti siap: '+h.ukuranKB+' KB.';},infoBuktiTagihan);}
+function pilihBuktiOthers(i){const f=i.files[0];if(!f)return;kompres(f,h=>{buktiOthers=h;previewBuktiOthers.src=h.dataUrl;previewBuktiOthers.style.display='block';infoBuktiOthers.textContent='Data pendukung siap: '+h.ukuranKB+' KB.';},infoBuktiOthers);}
+function pilihOcrOthers(input){
+ const f=input.files[0];if(!f)return;
+ btnOcr.disabled=true;btnOcr.textContent='OCR...';infoBuktiOthers.textContent='Menyiapkan foto struk untuk Drive OCR...';
+ kompres(f,h=>{buktiOthers=h;previewBuktiOthers.src=h.dataUrl;previewBuktiOthers.style.display='block';},infoBuktiOthers);
+ kompresUmum(f,700,2200,function(h){
+  infoBuktiOthers.textContent='Membaca struk dengan Drive OCR, tunggu sebentar...';
+  google.script.run.withSuccessHandler(function(res){
+   btnOcr.disabled=false;btnOcr.textContent='OCR Struk';
+   hasilOcr.value=res.teks||'';hasilOcr.style.display=res.teks?'block':'none';
+   if(res.tanggal)bb_tgl.value=res.tanggal;
+   if(res.nilai)bb_nilai.value=res.nilai;
+   if(res.keterangan)bb_catatan.value=res.keterangan;
+   infoBuktiOthers.textContent='OCR selesai. Tanggal: '+(res.tanggal||'tidak ketemu')+' • Nilai: '+(res.nilai?rp(res.nilai):'tidak ketemu')+' • Keterangan: '+(res.keterangan||'tidak ketemu')+'. Cek lagi sebelum Simpan Others.';
+  }).withFailureHandler(function(e){
+   btnOcr.disabled=false;btnOcr.textContent='OCR Struk';
+   infoBuktiOthers.textContent='OCR gagal: '+e.message;alert('OCR gagal: '+e.message);
+  }).ocrGemini({base64:h.base64,mime:h.mime});
+ },infoBuktiOthers);
+}
+function normalPeriode(p){let m=String(p||'').match(/(\d{4})-(\d{2})/);return m?m[1]+'-'+m[2]:String(p||'');}
+function kunciUtang(x){return (String(x.Nama).trim()+' - '+String(x.Deskripsi||'').trim()).trim();}
+function jenisUtang(x){return x.Jenis||'Cicilan';}
+function isBungaSaja(x){return jenisUtang(x)=='Bunga Saja';}
+function tombolBukti(x){return x.Bukti?`<a class="btn-bukti" href="${x.Bukti}" target="_blank">Bukti</a>`:'';}
+function tutupDetailUtang(){detailUtang.style.display='none';detailUtang.innerHTML='';detailUtang.dataset.id='';}
+function tutupDetail(){detailTagihan.style.display='none';detailTagihan.innerHTML='';detailTagihan.dataset.id='';}
+function bukaMenu(m){document.body.className='tema-'+m;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById('page-'+m).classList.add('active');
+ document.getElementById('btn-'+m).classList.add('active');
+ if(m=='tagihan')bukaSubTagihan('dashboard');if(m=='utang')bukaSubUtang('dashboard');window.scrollTo(0,0);}
+function bukaSubUtang(s){document.querySelectorAll('#page-utang .subpage').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('#page-utang .subnav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById('usub-'+s).classList.add('active');document.getElementById('usubbtn-'+s).classList.add('active');window.scrollTo(0,0);}
+function bukaSubTagihan(s){document.querySelectorAll('#page-tagihan .subpage').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('#page-tagihan .subnav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById('sub-'+s).classList.add('active');document.getElementById('subbtn-'+s).classList.add('active');window.scrollTo(0,0);}
+function cekJenisUtang(){let b=u_jenis.value=='Bunga Saja';u_tenor.disabled=b;if(b)u_tenor.value='';
+ u_bunga.placeholder=b?'Bunga % per bulan, cth: 2':'Bunga total %';
+ infoJenisUtang.textContent=b?'Bunga Saja: pokok tetap, tiap bulan bayar bunga saja.':'Cicilan: pokok + bunga dicicil tiap bulan.';}
+function cekFrekuensi(){let t=t_frekuensi.value=='Tahunan';t_bulan.style.display=t?'block':'none';
+ infoFrekuensi.textContent=t?'Contoh: Asuransi jatuh tempo 1 Juni setiap tahun':'Contoh: PLN jatuh tempo tgl 20 setiap bulan';}
+function labelJT(x){return x.Frekuensi=='Tahunan'?`jatuh tempo ${x.JatuhTempo} ${NB[Number(x.BulanJatuhTempo)]} setiap tahun`:`jatuh tempo tgl ${x.JatuhTempo} setiap bulan`;}
+function tglBulanIni(x){let n=new Date();if(x.Frekuensi=='Tahunan'){if(Number(x.BulanJatuhTempo)!==n.getMonth()+1)return null;return new Date(n.getFullYear(),n.getMonth(),Number(x.JatuhTempo));}return new Date(n.getFullYear(),n.getMonth(),Number(x.JatuhTempo));}
+function tglBerikutnya(x){let n=new Date();n.setHours(0,0,0,0);let t=Number(x.JatuhTempo);
+ if(x.Frekuensi=='Tahunan'){let d=new Date(n.getFullYear(),Number(x.BulanJatuhTempo)-1,t);if(d<n)d=new Date(n.getFullYear()+1,Number(x.BulanJatuhTempo)-1,t);return d;}
+ let d=new Date(n.getFullYear(),n.getMonth(),t);if(d<n)d=new Date(n.getFullYear(),n.getMonth()+1,t);return d;}
+function pembayaranUtang(x){let k=kunciUtang(x).toLowerCase();return DB.pembayaran.filter(b=>String(b.NamaDeskripsi).trim().toLowerCase()==k);}
+function totalBayarUtang(x){let l=pembayaranUtang(x);if(isBungaSaja(x))l=l.filter(b=>(b.JenisBayar||'')=='Pokok');return l.reduce((s,b)=>s+Number(b.Nilai),0);}
+function totalBayarBunga(x){return pembayaranUtang(x).filter(b=>(b.JenisBayar||'')=='Bunga').reduce((s,b)=>s+Number(b.Nilai),0);}
+function sisaUtang(x){return Number(x.Total)-totalBayarUtang(x);}
+function buatTagihanBulananUtang(x){
+ let m=String(x.Tanggal||'').slice(0,7).match(/(\d{4})-(\d{2})/);if(!m)return[];
+ let th=Number(m[1]),bl=Number(m[2]),hari=Number(String(x.Tanggal).slice(8,10))||1,now=new Date();
+ let jml=(now.getFullYear()-th)*12+((now.getMonth()+1)-bl)+1;if(jml<=0)return[];
+ if(!isBungaSaja(x)&&Number(x.Tenor)>0)jml=Math.min(jml,Number(x.Tenor));
+ let alokasi=isBungaSaja(x)?(sisaUtang(x)<=0?999999999999:totalBayarBunga(x)):totalBayarUtang(x);
+ let nominalBulan=Number(x.Cicilan||0),hasil=[],sisa=alokasi;
+ for(let i=0;i<jml;i++){let d=new Date(th,bl-1+i,1),periode=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  let nominal=nominalBulan;
+  if(!isBungaSaja(x)&&Number(x.Tenor)>0&&i==Number(x.Tenor)-1)nominal=Number(x.Total)-nominalBulan*(Number(x.Tenor)-1);
+  let terbayar=Math.max(0,Math.min(nominal,sisa));sisa-=terbayar;
+  hasil.push({utang:x,periode,tahun:d.getFullYear(),bulan:d.getMonth()+1,hari,nominal,terbayar,sisaTagihan:nominal-terbayar,paid:terbayar>=nominal-1});}
+ return hasil;}
+function statusBayarUtang(x){let l=buatTagihanBulananUtang(x);return l.length?l.every(t=>t.paid):sisaUtang(x)<=0;}
+function badgeStatusPaid(p){return p?'<span class="badge badge-paid">Paid</span>':'<span class="badge badge-unpaid">Unpaid</span>';}
+function badgeUtang(x){return badgeStatusPaid(statusBayarUtang(x));}
+function badgeJenisUtang(x){return isBungaSaja(x)?'<span class="badge badge-bunga">Bunga Saja</span>':'<span class="badge">Cicilan</span>';}
+function klikTagihanUtang(i){let t=tagihanUtangDashboard[i];if(!t)return;if(!t.paid)bayarTagihanUtang(t);else klikUtang(t.utang.ID);}
+function bayarTagihanUtang(t){let x=t.utang;batalEditBayarUtang();tutupDetailUtang();
+ p_nama.value=kunciUtang(x);p_nilai.value=Math.round(t.sisaTagihan);p_tgl.value=new Date().toISOString().slice(0,10);
+ if(isBungaSaja(x)){p_jenis.value='Bunga';p_catatan.value='Bunga '+t.periode;
+  infoBayarUtang.textContent='Bayar bunga '+NBP[t.bulan]+' '+t.tahun+': '+kunciUtang(x)+' • '+rp(t.sisaTagihan)+' • Sisa pokok '+rp(sisaUtang(x));}
+ else{p_jenis.value='Cicilan';p_catatan.value='Cicilan '+t.periode;
+  infoBayarUtang.textContent='Bayar cicilan '+NBP[t.bulan]+' '+t.tahun+': '+kunciUtang(x)+' • '+rp(t.sisaTagihan)+' • Sisa utang '+rp(sisaUtang(x));}
+ bukaSubUtang('pembayaran');}
+function klikUtang(id){let x=DB.utang.find(t=>String(t.ID)==String(id));if(!x)return;
+ if(detailUtang.style.display=='block'&&detailUtang.dataset.id==String(id)){tutupDetailUtang();return;}
+ bukaSubUtang('dashboard');let r=pembayaranUtang(x).slice().reverse();
+ detailUtang.dataset.id=String(id);detailUtang.style.display='block';
+ detailUtang.innerHTML=`<b>${x.Nama}</b> ${badgeJenisUtang(x)} ${badgeUtang(x)}<div class="small">${x.Deskripsi||''}<br>
+ ${isBungaSaja(x)?`Mulai ${x.Tanggal} • Floating • Bunga ${x['Bunga%']}%/bulan<br>Pokok ${rp(x.Total)} • Bunga/bln ${rp(x.Cicilan)}<br>Total bunga ${rp(totalBayarBunga(x))} • Bayar pokok ${rp(totalBayarUtang(x))} • Sisa pokok ${rp(sisaUtang(x))}`
+ :`Mulai ${x.Tanggal} • Tenor ${x.Tenor} bln • Bunga ${x['Bunga%']}%<br>Total ${rp(x.Total)} • Cicilan ${rp(x.Cicilan)}/bln<br>Dibayar ${rp(totalBayarUtang(x))} • Sisa ${rp(sisaUtang(x))}`}</div>
+ ${r.length?r.slice(0,3).map(b=>`<div class="item">${b.Tanggal} • ${b.JenisBayar||'Cicilan'} • ${rp(b.Nilai)} ${b.Catatan?'• '+b.Catatan:''} ${b.Bukti?'• <a href="'+b.Bukti+'" target="_blank">Bukti</a>':''}</div>`).join(''):'<div class="small">Belum ada pembayaran</div>'}`;
+ detailUtang.scrollIntoView({behavior:'smooth',block:'center'});}
+function klikSummaryUtang(nama){f_u_cari.value=nama;renderListUtang();bukaSubUtang('baru');setTimeout(()=>cardListUtang.scrollIntoView({behavior:'smooth'}),100);}
+function renderSummaryUtang(){
+ if(!DB.utang.length){summaryUtangBaris=[];summaryUtang.innerHTML='<div class="small">Belum ada utang</div>';return;}
+ let g={};DB.utang.forEach(x=>{let n=String(x.Nama||'-').trim(),k=n.toLowerCase();if(!g[k])g[k]={nama:n,awal:0,bayar:0};g[k].awal+=Number(x.Total||0);g[k].bayar+=totalBayarUtang(x);});
+ let baris=Object.values(g).map(x=>({nama:x.nama,awal:x.awal,bayar:x.bayar,sisa:x.awal-x.bayar})).sort((a,b)=>b.sisa-a.sisa);
+ summaryUtangBaris=baris;
+ summaryUtang.innerHTML=`<table><tr><th>Nama</th><th>Utang Awal</th><th>Total Bayar</th><th>Sisa Utang</th></tr>
+ ${baris.map(x=>`<tr onclick="klikSummaryUtang('${String(x.nama).replace(/'/g,"\\'")}')"><td><b>${x.nama}</b></td><td>${rp(x.awal)}</td><td>${rp(x.bayar)}</td><td class="${x.sisa>0?'sisa-merah':'sisa-lunas'}">${rp(x.sisa)}</td></tr>`).join('')}
+ <tr class="total"><td>TOTAL</td><td>${rp(baris.reduce((s,x)=>s+x.awal,0))}</td><td>${rp(baris.reduce((s,x)=>s+x.bayar,0))}</td><td>${rp(baris.reduce((s,x)=>s+x.sisa,0))}</td></tr></table>`;}
+function exportXLS(nama,header,rows,total){
+ if(!rows.length){alert('Tidak ada data');return;}
+ let esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ let kv=header.indexOf('Nilai');
+ let html='<html><head><meta charset="UTF-8"></head><body><table border="1"><tr>'+header.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
+ rows.forEach(r=>{html+='<tr>'+r.map((v,i)=>i==kv?'<td>'+Number(v)+'</td>':'<td>'+esc(v)+'</td>').join('')+'</tr>';});
+ html+='<tr>'+header.map((h,i)=>i==kv?'<td><b>'+total+'</b></td>':i==0?'<td><b>TOTAL</b></td>':'<td></td>').join('')+'</tr></table></body></html>';
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'}));
+ a.download=nama+'-'+new Date().toISOString().slice(0,10)+'.xls';document.body.appendChild(a);a.click();a.remove();}
+function exportSummaryUtangXLS(){exportXLS('Summary-Sisa-Utang',['Nama','Utang Awal','Total Bayar','Sisa Utang'],
+ summaryUtangBaris.map(x=>[x.nama,Math.round(x.awal),Math.round(x.bayar),Math.round(x.sisa)]),summaryUtangBaris.reduce((s,x)=>s+x.sisa,0));}
+function renderListUtang(){
+ let cari=(f_u_cari.value||'').toLowerCase();
+ let hasil=DB.utang.filter(x=>!cari||(x.Nama+' '+(x.Deskripsi||'')+' '+jenisUtang(x)).toLowerCase().includes(cari));
+ let awal=hasil.reduce((s,x)=>s+Number(x.Total),0),bayar=hasil.reduce((s,x)=>s+totalBayarUtang(x),0);
+ totalFilterUtang.textContent=hasil.length+' data • Awal '+rp(awal)+' • Bayar '+rp(bayar)+' • Sisa '+rp(awal-bayar);
+ listUtang.innerHTML=hasil.map(x=>`<div class="item" style="display:flex;justify-content:space-between;gap:10px">
+ <div><b>${x.Nama}</b> - ${x.Deskripsi||''} ${badgeJenisUtang(x)} ${badgeUtang(x)}<br>
+ <span class="small">${isBungaSaja(x)?`Mulai ${x.Tanggal} • Floating • Bunga ${x['Bunga%']}%/bln<br>Pokok ${rp(x.Total)} • Bayar Pokok ${rp(totalBayarUtang(x))} • Sisa ${rp(sisaUtang(x))}<br>Bunga/bln ${rp(x.Cicilan)} • Total bunga ${rp(totalBayarBunga(x))}`
+ :`Mulai ${x.Tanggal} • Tenor ${x.Tenor} bln • Bunga ${x['Bunga%']}%<br>Awal ${rp(x.Total)} • Bayar ${rp(totalBayarUtang(x))} • Sisa ${rp(sisaUtang(x))}<br>Cicilan ${rp(x.Cicilan)}/bln`}</span></div>
+ <div class="aksi"><button class="btn-edit" onclick="editUtangKlik('${x.ID}')">Edit</button><button class="btn-del" onclick="hapus('Utang','${x.ID}')">Del</button></div></div>`).join('')||'<div class="small">Tidak ada data</div>';}
+function editUtangKlik(id){let x=DB.utang.find(t=>String(t.ID)==String(id));if(!x)return;editUtangId=id;
+ u_jenis.value=jenisUtang(x);cekJenisUtang();u_tgl.value=String(x.Tanggal).slice(0,10);u_nama.value=x.Nama;u_desc.value=x.Deskripsi||'';
+ u_jumlah.value=x.Jumlah;u_tenor.value=x.Tenor||'';u_bunga.value=x['Bunga%']||'';
+ judulFormUtang.textContent='Edit Utang';btnSimpanUtang.textContent='Simpan Perubahan';btnBatalEditUtang.style.display='block';bukaSubUtang('baru');}
+function batalEditUtang(){editUtangId=null;u_jenis.value='Cicilan';cekJenisUtang();u_tgl.value=new Date().toISOString().slice(0,10);
+ u_nama.value='';u_desc.value='';u_jumlah.value='';u_tenor.value='';u_bunga.value='';
+ judulFormUtang.textContent='+ Utang Baru';btnSimpanUtang.textContent='Simpan Utang';btnBatalEditUtang.style.display='none';}
+function editBayarUtangKlik(id){let x=DB.pembayaran.find(t=>String(t.ID)==String(id));if(!x)return;
+ editBayarUtangId=id;sumberUtang=x.Sumber||'Manual';buktiUtang=null;
+ p_tgl.value=String(x.Tanggal).slice(0,10);p_nama.value=x.NamaDeskripsi;p_nilai.value=x.Nilai;p_catatan.value=x.Catatan||'';p_jenis.value=x.JenisBayar||'Cicilan';
+ p_camera.value='';p_file.value='';previewBuktiUtang.style.display='none';
+ infoBuktiUtang.innerHTML='Detail pembayaran: '+x.NamaDeskripsi+(x.Bukti?' • <a href="'+x.Bukti+'" target="_blank">Bukti lama</a>':' • belum ada bukti')+'. Foto baru kalau mau ganti.';
+ infoBayarUtang.textContent='Detail: '+x.NamaDeskripsi+' • '+x.Tanggal+' • '+rp(x.Nilai);
+ judulFormBayarUtang.textContent='Detail / Edit Pembayaran Utang';btnSimpanBayarUtang.textContent='Simpan Perubahan';btnBatalEditBayarUtang.style.display='block';bukaSubUtang('pembayaran');}
+function batalEditBayarUtang(){editBayarUtangId=null;sumberUtang='Manual';buktiUtang=null;p_camera.value='';p_file.value='';previewBuktiUtang.style.display='none';
+ p_tgl.value=new Date().toISOString().slice(0,10);p_nama.value='';p_nilai.value='';p_catatan.value='';p_jenis.value='Cicilan';
+ infoBayarUtang.textContent='Isi pembayaran cicilan utang';infoBuktiUtang.textContent='Foto dikompres maks 100 KB.';
+ judulFormBayarUtang.textContent='+ Bayar Utang / Bukti Foto';btnSimpanBayarUtang.textContent='Simpan Pembayaran';btnBatalEditBayarUtang.style.display='none';}
+function statusBayar(x){let n=new Date(),b=n.toISOString().slice(0,7),th=String(n.getFullYear()),nama=String(x.Nama).trim().toLowerCase();
+ if(x.Frekuensi=='Tahunan')return DB.bayarTagihan.some(y=>String(y.Nama).trim().toLowerCase()==nama&&normalPeriode(y.Periode).startsWith(th));
+ return DB.bayarTagihan.some(y=>String(y.Nama).trim().toLowerCase()==nama&&normalPeriode(y.Periode)==b);}
+function badgeStatus(x){return badgeStatusPaid(statusBayar(x));}
+function klikTagihan(id){let x=DB.tagihan.find(t=>String(t.ID)==String(id));if(!x)return;
+ if(!statusBayar(x)){bayarDariDetail(id);return;}
+ if(detailTagihan.style.display=='block'&&detailTagihan.dataset.id==String(id)){tutupDetail();return;}
+ bukaSubTagihan('dashboard');let tgl=tglBulanIni(x)||tglBerikutnya(x);
+ let r=DB.bayarTagihan.filter(b=>String(b.Nama).trim().toLowerCase()==String(x.Nama).trim().toLowerCase()).slice().reverse();
+ detailTagihan.dataset.id=String(id);detailTagihan.style.display='block';
+ detailTagihan.innerHTML=`<b>${x.Nama}</b> ${badgeStatus(x)}<div class="small">${labelJT(x)}<br>Jatuh tempo: ${tgl.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}<br>${x.Frekuensi||'Bulanan'} • ${x.Tipe} ${x.Tipe=='Fix'?'• '+rp(x.NilaiFix):''}</div>
+ ${r.length?r.slice(0,3).map(b=>`<div class="item">${b.Tanggal} • ${b.Periode} • ${rp(b.Nilai)} ${b.Bukti?'• <a href="'+b.Bukti+'" target="_blank">Bukti</a>':''}</div>`).join(''):'<div class="small">Belum ada pembayaran</div>'}`;
+ detailTagihan.scrollIntoView({behavior:'smooth',block:'center'});}
+function bayarDariDetail(id){let x=DB.tagihan.find(t=>String(t.ID)==String(id));if(!x)return;batalEditBayar();tutupDetail();
+ b_nama.value=x.Nama;b_periode.value=new Date().toISOString().slice(0,7);b_nilai.value=x.Tipe=='Fix'?x.NilaiFix:'';
+ b_catatan.value='';b_tgl.value=new Date().toISOString().slice(0,10);
+ infoBuktiTagihan.textContent='Bayar: '+x.Nama+' • '+labelJT(x);bukaSubTagihan('pembayaran');}
+function editTagihanKlik(id){let x=DB.tagihan.find(t=>String(t.ID)==String(id));if(!x)return;editTagihanId=id;
+ t_nama.value=x.Nama;t_frekuensi.value=x.Frekuensi||'Bulanan';t_tipe.value=x.Tipe||'Dinamis';t_jt.value=x.JatuhTempo;t_bulan.value=x.BulanJatuhTempo||1;t_nilai.value=x.NilaiFix||'';cekFrekuensi();
+ judulFormTagihan.textContent='Edit Tagihan';btnSimpanTagihan.textContent='Simpan Perubahan';btnBatalEditTagihan.style.display='block';bukaSubTagihan('baru');}
+function batalEditTagihan(){editTagihanId=null;t_nama.value='';t_jt.value='';t_nilai.value='';t_frekuensi.value='Bulanan';t_tipe.value='Dinamis';cekFrekuensi();
+ judulFormTagihan.textContent='+ Tagihan Baru';btnSimpanTagihan.textContent='Simpan Tagihan';btnBatalEditTagihan.style.display='none';}
+function editBayarKlik(id){let x=DB.bayarTagihan.find(t=>String(t.ID)==String(id));if(!x)return;
+ editBayarId=id;sumber=x.Sumber||'Manual';buktiTagihan=null;b_camera.value='';b_file.value='';previewBuktiTagihan.style.display='none';
+ b_tgl.value=String(x.Tanggal).slice(0,10);b_nama.value=x.Nama;b_periode.value=normalPeriode(x.Periode);b_nilai.value=x.Nilai;b_catatan.value=x.Catatan||'';
+ infoBuktiTagihan.innerHTML='Detail: '+x.Nama+' • '+x.Periode+' • '+rp(x.Nilai)+(x.Bukti?' • <a href="'+x.Bukti+'" target="_blank">Bukti lama</a>':'')+'. Foto baru kalau mau ganti.';
+ judulFormBayar.textContent='Detail / Edit Pembayaran Tagihan';btnSimpanBayar.textContent='Simpan Perubahan';btnBatalEditBayar.style.display='block';bukaSubTagihan('pembayaran');}
+function batalEditBayar(){editBayarId=null;buktiTagihan=null;b_camera.value='';b_file.value='';previewBuktiTagihan.style.display='none';
+ b_nama.value='';b_nilai.value='';b_catatan.value='';b_tgl.value=new Date().toISOString().slice(0,10);b_periode.value=new Date().toISOString().slice(0,7);
+ infoBuktiTagihan.textContent='Foto dikompres maks 100 KB.';judulFormBayar.textContent='+ Bayar Tagihan / Bukti Foto';
+ btnSimpanBayar.textContent='Simpan Pembayaran Tagihan';btnBatalEditBayar.style.display='none';sumber='Manual';}
+function renderListBayarUtang(){
+ let cari=(f_p_cari.value||'').toLowerCase(),bulan=f_p_bulan.value||'';
+ hasilP=DB.pembayaran.slice().reverse().filter(x=>(!cari||(x.NamaDeskripsi+' '+(x.Catatan||'')+' '+(x.JenisBayar||'')).toLowerCase().includes(cari))&&(!bulan||normalPeriode(x.Tanggal)==bulan));
+ totalFilterBayarUtang.textContent=hasilP.length+' data • Total '+rp(hasilP.reduce((s,x)=>s+Number(x.Nilai),0));
+ listBayar.innerHTML=hasilP.map(x=>`<div class="item" style="display:flex;justify-content:space-between;gap:10px">
+ <div>${x.Tanggal} • <b>${x.NamaDeskripsi}</b> • ${rp(x.Nilai)}<br><span class="small">${x.JenisBayar||'Cicilan'} • ${x.Sumber||'Manual'} ${x.Catatan||''}</span></div>
+ <div class="aksi">${tombolBukti(x)}<button class="btn-edit" onclick="editBayarUtangKlik('${x.ID}')">Edit</button><button class="btn-del" onclick="hapus('Pembayaran','${x.ID}')">Del</button></div></div>`).join('')||'<div class="small">Tidak ada data</div>';}
+function exportBayarUtangXLS(){let r=hasilP.slice().reverse();exportXLS('Pembayaran-Utang',['Tanggal','Nama-Deskripsi','Jenis','Nilai','Catatan','Sumber','Bukti'],
+ r.map(x=>[x.Tanggal,x.NamaDeskripsi,x.JenisBayar||'Cicilan',Number(x.Nilai),x.Catatan||'',x.Sumber||'Manual',x.Bukti||'']),r.reduce((s,x)=>s+Number(x.Nilai),0));}
+function renderListBayarTagihan(){
+ let cari=(f_b_cari.value||'').toLowerCase(),bulan=f_b_bulan.value||'';
+ hasilB=DB.bayarTagihan.slice().reverse().filter(x=>(!cari||(x.Nama+' '+(x.Catatan||'')).toLowerCase().includes(cari))&&(!bulan||normalPeriode(x.Periode)==bulan||normalPeriode(x.Tanggal)==bulan));
+ totalFilterBayarTagihan.textContent=hasilB.length+' data • Total '+rp(hasilB.reduce((s,x)=>s+Number(x.Nilai),0));
+ listBayarTagihan.innerHTML=hasilB.map(x=>`<div class="item" style="display:flex;justify-content:space-between;gap:10px">
+ <div>${x.Tanggal} • <b>${x.Nama}</b> (${x.Periode}) • ${rp(x.Nilai)}<br><span class="small">${x.Sumber} ${x.Catatan||''}</span></div>
+ <div class="aksi">${tombolBukti(x)}<button class="btn-edit" onclick="editBayarKlik('${x.ID}')">Edit</button><button class="btn-del" onclick="hapus('BayarTagihan','${x.ID}')">Del</button></div></div>`).join('')||'<div class="small">Tidak ada data</div>';}
+function exportBayarTagihanXLS(){let r=hasilB.slice().reverse();exportXLS('Pembayaran-Tagihan',['Tanggal','Nama Tagihan','Periode','Nilai','Catatan','Sumber','Bukti'],
+ r.map(x=>[x.Tanggal,x.Nama,x.Periode,Number(x.Nilai),x.Catatan||'',x.Sumber||'',x.Bukti||'']),r.reduce((s,x)=>s+Number(x.Nilai),0));}
+function semuaBB(){
+ let a=DB.pembayaran.map(x=>({id:x.ID,tanggal:String(x.Tanggal).slice(0,10),jenis:'Utang',nilai:Number(x.Nilai),catatan:(x.NamaDeskripsi||'')+' • '+(x.JenisBayar||'Cicilan')+(x.Catatan?' • '+x.Catatan:''),bukti:x.Bukti||'',terkunci:true}));
+ let b=DB.bayarTagihan.map(x=>({id:x.ID,tanggal:String(x.Tanggal).slice(0,10),jenis:'Tagihan',nilai:Number(x.Nilai),catatan:(x.Nama||'')+' • Periode '+(x.Periode||'')+(x.Catatan?' • '+x.Catatan:''),bukti:x.Bukti||'',terkunci:true}));
+ let c=(DB.bukuBesar||[]).map(x=>({id:x.ID,tanggal:String(x.Tanggal).slice(0,10),jenis:'Others',nilai:Number(x.Nilai),catatan:x.Catatan||'',bukti:x.Bukti||'',terkunci:false}));
+ return a.concat(b).concat(c).sort((x,y)=>y.tanggal.localeCompare(x.tanggal)||String(y.id).localeCompare(String(x.id)));}
+function badgeBB(j){return j=='Utang'?'<span class="badge badge-utang">Utang</span>':j=='Tagihan'?'<span class="badge badge-tagihan">Tagihan</span>':'<span class="badge badge-others">Others</span>';}
+function klikItemBB(jenis,id){if(jenis=='Utang'){bukaMenu('utang');editBayarUtangKlik(id);}else if(jenis=='Tagihan'){bukaMenu('tagihan');editBayarKlik(id);}else editBukuBesarKlik(id);}
+function renderBukuBesar(){
+ let cari=(f_bb_cari.value||'').toLowerCase(),bulan=f_bb_bulan.value||'',jenis=f_bb_jenis.value||'';
+ hasilBB=semuaBB().filter(x=>(!cari||x.catatan.toLowerCase().includes(cari))&&(!bulan||normalPeriode(x.tanggal)==bulan)&&(!jenis||x.jenis==jenis));
+ let total=hasilBB.reduce((s,x)=>s+x.nilai,0);
+ totalFilterBukuBesar.textContent=hasilBB.length+' transaksi • Total '+rp(total)+' • Utang '+rp(hasilBB.filter(x=>x.jenis=='Utang').reduce((s,x)=>s+x.nilai,0))+' • Tagihan '+rp(hasilBB.filter(x=>x.jenis=='Tagihan').reduce((s,x)=>s+x.nilai,0))+' • Others '+rp(hasilBB.filter(x=>x.jenis=='Others').reduce((s,x)=>s+x.nilai,0));
+ listBukuBesar.innerHTML=hasilBB.map(x=>`<div class="item klik" onclick="klikItemBB('${x.jenis}','${x.id}')">
+ <div>${x.tanggal} ${badgeBB(x.jenis)}<br><b>${rp(x.nilai)}</b><br><span class="small">${x.catatan||'-'}</span></div>
+ <div><div class="aksi" onclick="event.stopPropagation()">${x.bukti?`<a class="btn-bukti" href="${x.bukti}" target="_blank">Bukti</a>`:''}
+ ${x.terkunci?'':`<button class="btn-edit" onclick="editBukuBesarKlik('${x.id}')">Edit</button><button class="btn-del" onclick="hapus('BukuBesar','${x.id}')">Del</button>`}</div>
+ <div class="terkunci">${x.terkunci?'🔒 klik detail menu '+x.jenis:'klik detail Others'}</div></div></div>`).join('')||'<div class="small">Tidak ada transaksi</div>';}
+function exportBukuBesarXLS(){let r=hasilBB.slice().reverse();exportXLS('Buku-Besar',['Tanggal','Jenis Transaksi','Nilai','Catatan/Keterangan','Bukti'],
+ r.map(x=>[x.tanggal,x.jenis,Number(x.nilai),x.catatan||'',x.bukti||'']),r.reduce((s,x)=>s+x.nilai,0));}
+function editBukuBesarKlik(id){let x=(DB.bukuBesar||[]).find(t=>String(t.ID)==String(id));if(!x)return;
+ editBukuBesarId=id;buktiOthers=null;bb_camera.value='';bb_file.value='';bb_ocr.value='';previewBuktiOthers.style.display='none';hasilOcr.style.display='none';
+ bb_tgl.value=String(x.Tanggal).slice(0,10);bb_nilai.value=x.Nilai;bb_catatan.value=x.Catatan||'';
+ infoBuktiOthers.innerHTML='Detail Others: '+x.Tanggal+' • '+rp(x.Nilai)+(x.Bukti?' • <a href="'+x.Bukti+'" target="_blank">Data pendukung lama</a>':'')+'. Foto/OCR baru kalau mau ganti.';
+ judulFormBukuBesar.textContent='Detail / Edit Transaksi Others';btnSimpanBukuBesar.textContent='Simpan Perubahan';btnBatalEditBukuBesar.style.display='block';bukaMenu('bukubesar');}
+function batalEditBukuBesar(){editBukuBesarId=null;buktiOthers=null;bb_camera.value='';bb_file.value='';bb_ocr.value='';
+ previewBuktiOthers.style.display='none';hasilOcr.style.display='none';bb_tgl.value=new Date().toISOString().slice(0,10);bb_nilai.value='';bb_catatan.value='';
+ infoBuktiOthers.textContent='Foto pendukung dikompres maks 100 KB.';judulFormBukuBesar.textContent='+ Transaksi Others / Bukti Foto';
+ btnSimpanBukuBesar.textContent='Simpan Others';btnBatalEditBukuBesar.style.display='none';}
+function simpanBukuBesar(){
+ let data={id:editBukuBesarId,tanggal:bb_tgl.value,nilai:bb_nilai.value,catatan:bb_catatan.value,
+  buktiBase64:buktiOthers?buktiOthers.base64:'',buktiMime:buktiOthers?buktiOthers.mime:'',buktiNama:buktiOthers?buktiOthers.nama:''};
+ btnSimpanBukuBesar.disabled=true;btnSimpanBukuBesar.textContent='Menyimpan...';
+ let r=google.script.run.withSuccessHandler(d=>{btnSimpanBukuBesar.disabled=false;batalEditBukuBesar();render(d);bukaMenu('bukubesar');})
+ .withFailureHandler(e=>{btnSimpanBukuBesar.disabled=false;btnSimpanBukuBesar.textContent='Simpan Others';alert('Gagal: '+e.message);});
+ if(editBukuBesarId)r.editBukuBesar(data);else r.tambahBukuBesar(data);}
+function render(d){
+ DB=d;if(!DB.bukuBesar)DB.bukuBesar=[];tutupDetail();tutupDetailUtang();
+ let now=new Date(),bulanIni=now.toISOString().slice(0,7),semua=[];
+ d.utang.forEach(x=>{semua=semua.concat(buatTagihanBulananUtang(x));});
+ tagihanUtangDashboard=semua.sort((a,b)=>a.paid!==b.paid?(a.paid?1:-1):(!a.paid?a.periode.localeCompare(b.periode):b.periode.localeCompare(a.periode)));
+ let unpaid=tagihanUtangDashboard.filter(t=>!t.paid);
+ judulUtang.textContent='Tagihan utang sampai '+NBP[now.getMonth()+1]+' '+now.getFullYear()+' • '+unpaid.length+' Unpaid • Total Unpaid '+rp(unpaid.reduce((s,t)=>s+t.sisaTagihan,0))+' • klik Unpaid langsung bayar';
+ listUtangDashboard.innerHTML=tagihanUtangDashboard.length?tagihanUtangDashboard.map((t,i)=>`
+ <div class="item klik" onclick="klikTagihanUtang(${i})"><div style="display:flex;align-items:center;gap:10px">
+ <div class="tgl ${t.paid?'':'tgl-unpaid'}"><b>${t.hari}</b><span>${NB[t.bulan]}</span></div>
+ <div><b>${t.utang.Nama}</b> - ${t.utang.Deskripsi||''} ${badgeJenisUtang(t.utang)}<br>
+ <span class="small">${NBP[t.bulan]} ${t.tahun} (${t.periode}) • ${isBungaSaja(t.utang)?'Bunga':'Cicilan'} ${rp(t.nominal)}${t.terbayar>0&&!t.paid?' • sudah '+rp(t.terbayar)+' • sisa '+rp(t.sisaTagihan):''} • Sisa utang ${rp(sisaUtang(t.utang))}</span></div></div>
+ ${badgeStatusPaid(t.paid)}</div>`).join(''):'<div class="small">Belum ada tagihan utang</div>';
+ renderSummaryUtang();renderListUtang();
+ judulTerdekat.textContent='Jatuh tempo '+NBP[now.getMonth()+1]+' '+now.getFullYear()+' • Unpaid di atas, klik langsung bayar';
+ let listBulan=d.tagihan.map(x=>({x,tgl:tglBulanIni(x),paid:statusBayar(x)})).filter(o=>o.tgl)
+  .sort((a,b)=>a.paid!==b.paid?(a.paid?1:-1):a.tgl-b.tgl);
+ listTerdekat.innerHTML=listBulan.length?listBulan.map(o=>`
+ <div class="item klik" onclick="klikTagihan('${o.x.ID}')"><div style="display:flex;align-items:center;gap:10px">
+ <div class="tgl"><b>${o.tgl.getDate()}</b><span>${NB[o.tgl.getMonth()+1]}</span></div>
+ <div><b>${o.x.Nama}</b><br><span class="small">${labelJT(o.x)} ${o.x.Tipe=='Fix'?'• '+rp(o.x.NilaiFix):''}</span></div></div>
+ ${badgeStatus(o.x)}</div>`).join(''):'<div class="small">Tidak ada tagihan bulan ini</div>';
+ let bayarBulan=d.bayarTagihan.filter(x=>normalPeriode(x.Periode)==bulanIni);
+ dashTagihan.innerHTML=`<div class="box full"><div class="label">Sudah Dibayar Bulan Ini (${bulanIni})</div><div class="value">${rp(bayarBulan.reduce((s,x)=>s+Number(x.Nilai),0))}</div></div>
+ <div class="box"><div class="label">Tagihan Rutin</div><div class="value">${d.tagihan.length}</div></div>
+ <div class="box"><div class="label">Total Fix Bulanan</div><div class="value">${rp(d.tagihan.filter(x=>x.Tipe=='Fix'&&x.Frekuensi!='Tahunan').reduce((s,x)=>s+Number(x.NilaiFix),0))}</div></div>`;
+ listTagihan.innerHTML=d.tagihan.map(x=>`<div class="item" style="display:flex;justify-content:space-between;gap:10px">
+ <div><b>${x.Nama}</b> <span class="badge">${x.Frekuensi||'Bulanan'}</span> <span class="badge">${x.Tipe}</span> ${badgeStatus(x)}<br>
+ <span class="small">${labelJT(x)} ${x.Tipe=='Fix'?'• '+rp(x.NilaiFix):''}</span></div>
+ <div class="aksi"><button class="btn-edit" onclick="editTagihanKlik('${x.ID}')">Edit</button><button class="btn-del" onclick="hapus('Tagihan','${x.ID}')">Del</button></div></div>`).join('')||'<div class="small">Belum ada tagihan</div>';
+ renderListBayarUtang();renderListBayarTagihan();renderBukuBesar();}
+function load(){google.script.run.withSuccessHandler(render).withFailureHandler(function(e){alert('Gagal memuat data: '+e.message);}).getAllData();}
+function simpanUtang(){
+ let data={id:editUtangId,jenis:u_jenis.value,tanggal:u_tgl.value,nama:u_nama.value,deskripsi:u_desc.value,jumlah:u_jumlah.value,tenor:u_tenor.value,bunga:u_bunga.value};
+ btnSimpanUtang.disabled=true;
+ let r=google.script.run.withSuccessHandler(d=>{btnSimpanUtang.disabled=false;batalEditUtang();render(d);bukaSubUtang('dashboard');})
+ .withFailureHandler(e=>{btnSimpanUtang.disabled=false;alert('Gagal: '+e.message);});
+ if(editUtangId)r.editUtang(data);else r.tambahUtang(data);}
+function simpanPembayaran(){
+ let data={id:editBayarUtangId,tanggal:p_tgl.value,namaDeskripsi:p_nama.value,nilai:p_nilai.value,catatan:p_catatan.value,jenisBayar:p_jenis.value,sumber:sumberUtang,
+  buktiBase64:buktiUtang?buktiUtang.base64:'',buktiMime:buktiUtang?buktiUtang.mime:'',buktiNama:buktiUtang?buktiUtang.nama:''};
+ btnSimpanBayarUtang.disabled=true;btnSimpanBayarUtang.textContent='Menyimpan...';
+ let r=google.script.run.withSuccessHandler(d=>{btnSimpanBayarUtang.disabled=false;batalEditBayarUtang();render(d);bukaSubUtang('dashboard');})
+ .withFailureHandler(e=>{btnSimpanBayarUtang.disabled=false;btnSimpanBayarUtang.textContent='Simpan Pembayaran';alert('Gagal: '+e.message);});
+ if(editBayarUtangId)r.editPembayaran(data);else r.tambahPembayaran(data);}
+function simpanTagihan(){
+ let data={id:editTagihanId,nama:t_nama.value,jatuhTempo:t_jt.value,periode:t_frekuensi.value,tipe:t_tipe.value,nilaiFix:t_nilai.value,frekuensi:t_frekuensi.value,bulanJatuhTempo:t_frekuensi.value=='Tahunan'?t_bulan.value:0};
+ btnSimpanTagihan.disabled=true;
+ let r=google.script.run.withSuccessHandler(d=>{btnSimpanTagihan.disabled=false;batalEditTagihan();render(d);bukaSubTagihan('dashboard');})
+ .withFailureHandler(e=>{btnSimpanTagihan.disabled=false;alert('Gagal: '+e.message);});
+ if(editTagihanId)r.editTagihan(data);else r.tambahTagihan(data);}
+function simpanBayarTagihan(){
+ let data={id:editBayarId,tanggal:b_tgl.value,nama:b_nama.value,periode:normalPeriode(b_periode.value),nilai:b_nilai.value,catatan:b_catatan.value,sumber,
+  buktiBase64:buktiTagihan?buktiTagihan.base64:'',buktiMime:buktiTagihan?buktiTagihan.mime:'',buktiNama:buktiTagihan?buktiTagihan.nama:''};
+ btnSimpanBayar.disabled=true;btnSimpanBayar.textContent='Menyimpan...';
+ let r=google.script.run.withSuccessHandler(d=>{btnSimpanBayar.disabled=false;batalEditBayar();render(d);bukaSubTagihan('dashboard');})
+ .withFailureHandler(e=>{btnSimpanBayar.disabled=false;btnSimpanBayar.textContent='Simpan Pembayaran Tagihan';alert('Gagal: '+e.message);});
+ if(editBayarId)r.editBayarTagihan(data);else r.tambahBayarTagihan(data);}
+function hapus(s,id){if(confirm('Hapus data ini?'))google.script.run.withSuccessHandler(render).withFailureHandler(function(e){alert('Gagal hapus: '+e.message);}).hapus(s,id);}
+function masukPin(){
+  const pin=inputPin.value.trim();
+  if(!pin){infoPin.textContent='PIN kosong';return;}
+  btnPin.disabled=true;btnPin.textContent='Mengecek...';infoPin.textContent='';
+  google.script.run.withSuccessHandler(function(ok){
+    btnPin.disabled=false;btnPin.textContent='MASUK';
+    if(ok){sessionStorage.setItem('pinUtang','ok');layarPin.style.display='none';load();}
+    else{infoPin.textContent='PIN salah';inputPin.value='';inputPin.focus();}
+  }).withFailureHandler(function(e){
+    btnPin.disabled=false;btnPin.textContent='MASUK';infoPin.textContent='Gagal: '+e.message;
+  }).cekPin(pin);
+}
+inputPin.addEventListener('keydown',e=>{if(e.key==='Enter')masukPin();});
+document.body.className='tema-utang';cekJenisUtang();cekFrekuensi();
+if(sessionStorage.getItem('pinUtang')==='ok'){layarPin.style.display='none';load();}
 </script>
 </body>
 </html>
