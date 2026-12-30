@@ -550,7 +550,7 @@ function masukPin(){
   btnPin.disabled=true;btnPin.textContent='Mengecek...';infoPin.textContent='';
   google.script.run.withSuccessHandler(function(ok){
     btnPin.disabled=false;btnPin.textContent='MASUK';
-    if(ok){sessionStorage.setItem('pinUtang','ok');layarPin.style.display='none';load();}
+    if(ok){localStorage.setItem('pinUtang','ok');layarPin.style.display='none';load();}
     else{infoPin.textContent='PIN salah';inputPin.value='';inputPin.focus();}
   }).withFailureHandler(function(e){
     btnPin.disabled=false;btnPin.textContent='MASUK';infoPin.textContent='Gagal: '+e.message;
@@ -558,7 +558,7 @@ function masukPin(){
 }
 inputPin.addEventListener('keydown',e=>{if(e.key==='Enter')masukPin();});
 document.body.className='tema-utang';cekJenisUtang();cekFrekuensi();
-if(sessionStorage.getItem('pinUtang')==='ok'){layarPin.style.display='none';load();}
+if(localStorage.getItem('pinUtang')==='ok'){layarPin.style.display='none';load();}
 </script>
 </body>
 </html>
