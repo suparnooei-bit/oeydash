@@ -15,13 +15,12 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#2563eb;font-family:system-ui,sans-serif}
-  #loading{position:fixed;inset:0;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10;transition:opacity .4s}
+  #loading{position:fixed;inset:0;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10}
   #loading .logo{font-size:64px}
   #loading h1{font-size:22px}
   #loading p{font-size:13px;opacity:.85}
   .spinner{width:36px;height:36px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:putar .8s linear infinite}
   @keyframes putar{to{transform:rotate(360deg)}}
-  iframe{width:100%;height:100%;border:0;display:block;background:#eef4ff}
   #installBtn{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:20;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ea580c,#f59e0b);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 </style>
 </head>
@@ -34,29 +33,19 @@
   <p>Memuat aplikasi...</p>
 </div>
 
-<iframe id="app" allow="camera *; microphone *; fullscreen *; clipboard-write *" allowfullscreen></iframe>
-
 <button id="installBtn">Install Aplikasi</button>
 
 <script>
   const URL_APP = 'https://script.google.com/macros/s/AKfycbzvor9rvrtjZTOMMZxdlgg11NbBg7azQYzw0aOt0U7kyuFf9_GmUT_fSLyFlQ-K-yrHIQ/exec';
 
-  const iframe = document.getElementById('app');
-  const loading = document.getElementById('loading');
-  iframe.src = URL_APP;
-  iframe.onload = function(){
-    setTimeout(function(){
-      loading.style.opacity = '0';
-      setTimeout(function(){ loading.style.display = 'none'; }, 400);
-    }, 600);
-  };
-
   let promptInstall = null;
   const installBtn = document.getElementById('installBtn');
+  let mauInstall = false;
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();
     promptInstall = e;
     installBtn.style.display = 'block';
+    mauInstall = true;
   });
   installBtn.onclick = async function(){
     if(!promptInstall) return;
@@ -64,16 +53,19 @@
     await promptInstall.userChoice;
     promptInstall = null;
     installBtn.style.display = 'none';
+    window.location.replace(URL_APP);
   };
   window.addEventListener('appinstalled', function(){
     installBtn.style.display = 'none';
   });
 
   if('serviceWorker' in navigator){
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
-    });
+    navigator.serviceWorker.register('sw.js').catch(function(){});
   }
+
+  setTimeout(function(){
+    if(!mauInstall) window.location.replace(URL_APP);
+  }, 1200);
 </script>
 </body>
 </html>
